@@ -1,0 +1,88 @@
+.eval-bar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.eval-bar-container h3 {
+  color: #667eea;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.eval-bar-container.thinking {
+  opacity: 0.7;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.eval-bar-wrapper {
+  margin: 1rem 0;
+}
+
+.eval-bar {
+  width: 28px;
+  height: 720px;
+  position: relative;
+  background: black;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #444;
+}
+
+.eval-fill {
+  position: absolute;
+  width: 100%;
+  transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eval-fill.white {
+  bottom: 0;
+  background: linear-gradient(to top, #ffffff, #eeeeee);
+}
+
+.eval-fill.black {
+  top: 0;
+  background: linear-gradient(to bottom, #222, #000);
+}
+
+.eval-score {
+  color: #333;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.eval-score {
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  min-width: 50px;
+}
+
+.eval-score-label {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: white;
+}
+
+.eval-fill.black .eval-score {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.eval-bar.empty {
+  background: #f5f5f5;
+  padding: 1rem;
+  text-align: center;
+  color: #999;
+  border-radius: 4px;
+}

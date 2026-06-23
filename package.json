@@ -1,0 +1,24 @@
+{
+  "name": "chess-game",
+  "version": "1.0.0",
+  "description": "Full-stack chess game with Stockfish integration, legal moves, eval bar, and game review",
+  "main": "backend/dist/server.js",
+  "scripts": {
+  "prod": "npm run build && node backend/dist/server.js",
+  "dev": "concurrently \"npm run backend:dev\" \"npm run frontend:dev\"",
+  "backend:dev": "cd backend && npm run dev",
+  "frontend:dev": "cd frontend && node node_modules/react-scripts/bin/react-scripts.js start",
+  "build": "npm run backend:build && npm run frontend:build",
+  "backend:build": "cd backend && npm run build",
+  "frontend:build": "cd frontend && npm run build",
+  "test": "npm run backend:test && npm run frontend:test",
+  "backend:test": "cd backend && npm run test",
+  "frontend:test": "cd frontend && npm run test"
+},
+  "keywords": ["chess", "stockfish", "game", "react"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

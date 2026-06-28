@@ -41,7 +41,32 @@ const App: React.FC = () => {
     turn: 'w'
   });
 
-  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+ const soundPaths = {
+  moveSelf: "/sounds/move-self.mp3",
+  moveOpponent: "/sounds/move-opponent.mp3",
+  capture: "/sounds/capture.mp3",
+  check: "/sounds/move-check.mp3",
+  castle: "/sounds/castle.mp3",
+  promote: "/sounds/promote.mp3",
+  start: "/sounds/game-start.mp3",
+  end: "/sounds/game-end.mp3",
+  draw: "/sounds/draw.mp3",
+}; 
+
+const audioRef = useRef<HTMLAudioElement | null>(null);
+
+const playSound = (src: string) => {
+  if (!audioRef.current) {
+    audioRef.current = new Audio();
+  }
+
+  audioRef.current.pause();
+  audioRef.current.src = src;
+  audioRef.current.currentTime = 0;
+  audioRef.current.play().catch(console.error);
+};
+
+const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
   const [isThinking, setIsThinking] = useState(false);
   const [depth, setDepth] = useState(20);
@@ -62,50 +87,55 @@ const dragStartPos = useRef({ x: 0, y: 0 });
   y: 0
 });
 
-  const [pieceTheme, setPieceTheme] = useState("alpha");
+  const [pieceTheme, setPieceTheme] = useState("Alpha");
   
   const pieceThemes = [
-  "alpha",
-  "anarcandy",
-  "caliente",
+  "Alpha",
+  "Anarcandy",
+  "Caliente",
   "California",
-  "cardinal",
-  "cburnett",
-  "celtic",
-  "chess7",
-  "chessnut",
-  "companion",
-  "cooke",
-  "disguised",
-  "dubrovny",
-  "fantasy",
-  "firi",
-  "fresca",
-  "gioco",
-  "governor",
-  "horsey",
-  "icpieces",
-  "kiwen-suwi",
-  "kosal",
-  "leipzig",
-  "letter",
-  "maestro",
-  "merida",
-  "mpchess",
-  "papercut",
-  "pirouetti",
-  "pixel",
-  "reillycraig",
-  "rhosgfx",
-  "riohacha",
-  "shahi-ivory-brown",
-  "shapes",
-  "spatial",
-  "staunty",
-  "tatiana",
-  "totoy",
-  "xkcd"
+  "Cardinal",
+  "Cburnett",
+  "Celtic",
+  "Chess7",
+  "Chessnut",
+  "Companion",
+  "Cooke",
+  "Disguised",
+  "Dubrovny",
+  "Fantasy",
+  "Firi",
+  "Fresca",
+  "Gioco",
+  "Governor",
+  "Horsey",
+  "Icpieces",
+  "Kiwen-suwi",
+  "Kosal",
+  "Leipzig",
+  "Letter",
+  "Maestro",
+  "Merida",
+  "Mpchess",
+  "Papercut",
+  "Pirouetti",
+  "Pixel",
+  "Reillycraig",
+  "Rhosgfx",
+  "Riohacha",
+  "Shahi-ivory-brown",
+  "Shapes",
+  "Spatial",
+  "Staunty",
+  "Tatiana",
+  "Totoy",
+  "Xebg"
 ];
+
+useEffect(() => {
+  fetchBoardState();
+  evaluatePosition(boardState.fen);
+}, []);
 
   const [promotionMove, setPromotionMove] = useState<{
   from: string;
@@ -138,11 +168,6 @@ const handleMouseMove = (e: MouseEvent) => {
     window.removeEventListener("mousemove", handleMouseMove);
   };
 }, [mouseDownSquare, draggedSquare]);
-
-useEffect(() => {
-  fetchBoardState();
-  evaluatePosition(boardState.fen);
-}, []);
 
 useEffect(() => {
 const handleMouseUp = (e: MouseEvent) => {
@@ -192,7 +217,14 @@ setWasDragging(false);
     const targetSquare = files[fileIndex] + ranks[rankIndex];
       console.log("Dropped on:", targetSquare);
 
-    makeMove(draggedSquare, targetSquare);
+    if (needsPromotion(draggedSquare, targetSquare)) {
+  setPromotionMove({
+    from: draggedSquare,
+    to: targetSquare
+  });
+} else {
+  makeMove(draggedSquare, targetSquare);
+}
 
 setDraggedSquare(null);
 setDraggedPieceImage(null);
@@ -297,6 +329,12 @@ if (vsAI && isAITurn(boardState.turn)) {
     isAIMove: boolean = false
 ) => {
     try {
+        if (isAIMove) {
+  playSound(soundPaths.moveOpponent);
+} else {
+  playSound(soundPaths.moveSelf);
+}
+
     const response = await axios.post('/api/move', {
       from,
       to,
@@ -310,6 +348,26 @@ console.log("isAIMove:", isAIMove);
 console.log("Should AI move:", isAITurn(response.data.turn));
 
 if (response.data.success) {
+
+if (response.data.isCheckmate) {
+  playSound(soundPaths.end);
+}
+else if (response.data.isDraw) {
+  playSound(soundPaths.draw);
+}
+else if (response.data.isCheck) {
+  playSound(soundPaths.check);
+}
+else if (response.data.isCastle) {
+  playSound(soundPaths.castle);
+}
+else if (response.data.isPromotion) {
+  playSound(soundPaths.promote);
+}
+else if (response.data.isCapture) {
+  playSound(soundPaths.capture);
+}
+
     setBoardState({
       fen: response.data.fen,
       legalMoves: response.data.legalMoves,
@@ -369,6 +427,7 @@ if (shouldAIMove) {
   const handleReset = async () => {
     try {
       const response = await axios.post('/api/reset');
+      playSound(soundPaths.start);
 
       await fetchBoardState();
            

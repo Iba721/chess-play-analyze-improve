@@ -103,16 +103,34 @@ if (!/^[a-h][1-8]$/.test(from) || !/^[a-h][1-8]$/.test(to)) {
 const result = game.makeMove(from as Square, to as Square, promotion);
     
     if (result) {
-      res.json({
-   	   success: true,
-  	   fen: game.getFEN(),
-   	   move: result,
-   	   legalMoves: game.getLegalMoves(),
-   	   gameOver: game.isGameOver(),
-   	   result: game.getGameResult(),
-   	   history: game.getHistory(),
-   	   turn: game.getTurn()
-	});
+  const isCapture = !!result.captured;
+  const isPromotion = !!result.promotion;
+  const isCheck = result.san.includes("+");
+  const isCheckmate = result.san.includes("#");
+  const isCastle =
+    result.san.includes("O-O");
+
+  const isDraw =
+    game.isGameOver() &&
+    game.getGameResult().toLowerCase().includes("draw");
+
+  res.json({
+    success: true,
+    fen: game.getFEN(),
+    move: result,
+    legalMoves: game.getLegalMoves(),
+    gameOver: game.isGameOver(),
+    result: game.getGameResult(),
+    history: game.getHistory(),
+    turn: game.getTurn(),
+
+    isCapture,
+    isPromotion,
+    isCheck,
+    isCheckmate,
+    isCastle,
+    isDraw
+  });
     } else {
       res.status(400).json({ success: false, error: 'Invalid move' });
     }
